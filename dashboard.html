@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTrace — My Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+ 
+<nav>
+  <a href="index.html" class="nav-logo">
+    <span class="leaf-icon">&#127807;</span> EcoTrace
+  </a>
+  <div class="nav-tabs">
+    <a href="index.html" class="nav-tab">Search</a>
+    <a href="dashboard.html" class="nav-tab active">My Dashboard</a>
+    <a href="how-it-works.html" class="nav-tab">How It Works</a>
+  </div>
+  <div class="carbon-counter" id="navCounter">0 kg CO2 saved</div>
+</nav>
+ 
+<div class="dashboard-wrap">
+  <div class="dash-header">
+    <h2 class="dash-title">Your Sustainability Dashboard</h2>
+    <p class="dash-sub">Track your environmental impact over time</p>
+  </div>
+  <div id="dashContent"></div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script src="app.js"></script>
+<script>
+let dashChart = null;
+ 
+function renderDashboard() {
+  const history = getHistory();
+  const el = document.getElementById('dashContent');
+ 
+  if (!history.length) {
+    el.innerHTML =
+      '<div class="empty-dash">' +
+        '<div class="empty-icon">&#127793;</div>' +
+        '<p>No products analyzed yet.<br>Search for a product and save it to track your impact.</p>' +
+        '<a href="index.html">Search now &rarr;</a>' +
+      '</div>';
+    return;
+  }
+ 
+  const totalCO2 = parseFloat(history.reduce((s, h) => s + (h.co2kg || 0), 0).toFixed(1));
+  const avgScore = Math.round(history.reduce((s, h) => s + h.ecoScore, 0) / history.length);
+  const bestGrade = history.reduce((best, h) => h.ecoScore > best.ecoScore ? h : best, history[0]);
+  const co2Saved = Math.max(0, parseFloat(((100 - avgScore) / 100 * totalCO2 * 0.3).toFixed(1)));
+ 
+  const gradeColors = { A: '#2d6a4f', B: '#40916c', C: '#c0932a', D: '#e07b39', F: '#c45c3c' };
+  const bg = bestGrade.grade || gradeFromScore(bestGrade.ecoScore);
+ 
+  el.innerHTML =
+    '<div class="stat-row">' +
+      '<div class="stat-card">' +
+        '<div class="stat-icon">&#128230;</div>' +
+        '<div class="stat-num">' + history.length + '</div>' +
+        '<div class="stat-label">Products tracked</div>' +
+      '</div>' +
+      '<div class="stat-card">' +
+        '<div class="stat-icon">&#9851;</div>' +
+        '<div class="stat-num">' + avgScore + '</div>' +
+        '<div class="stat-label">Avg Eco-Score</div>' +
+      '</div>' +
+      '<div class="stat-card">' +
+        '<div class="stat-icon">&#127807;</div>' +
+        '<div class="stat-num">' + co2Saved + '</div>' +
+        '<div class="stat-label">kg CO2 avoided</div>' +
+      '</div>' +
+      '<div class="stat-card">' +
+        '<div class="stat-icon">&#11088;</div>' +
+        '<div class="stat-num" style="color:' + (gradeColors[bg] || '#888') + '">' + bg + '</div>' +
+        '<div class="stat-label">Best grade</div>' +
+      '</div>' +
+    '</div>' +
+ 
+    '<div class="dash-grid">' +
+      '<div class="dash-card">' +
+        '<div class="dash-card-title">Eco-Score History</div>' +
+        '<div class="chart-wrap"><canvas id="historyChart" role="img" aria-label="Line chart of eco scores over scanned products"></canvas></div>' +
+      '</div>' +
+      '<div class="dash-card">' +
+        '<div class="dash-card-title">Recent Scans</div>' +
+        '<ul class="history-list">' +
+          history.slice(0, 8).map(function(h) {
+            var g = h.grade || gradeFromScore(h.ecoScore);
+            return '<li class="history-item">' +
+              '<span class="h-grade" style="color:' + (gradeColors[g] || '#888') + '">' + g + '</span>' +
+              '<span class="h-name">' + h.productName + '</span>' +
+              '<span class="h-co2">' + h.co2kg + 'kg CO2</span>' +
+            '</li>';
+          }).join('') +
+        '</ul>' +
+      '</div>' +
+    '</div>' +
+ 
+    '<div class="dash-card" style="margin-bottom:1.5rem">' +
+      '<div class="dash-card-title">Grade Distribution</div>' +
+      '<div class="chart-wrap" style="height:160px"><canvas id="gradeChart" role="img" aria-label="Bar chart of grade distribution"></canvas></div>' +
+    '</div>';
+ 
+  setTimeout(function() {
+    var scores = history.slice(0, 10).reverse().map(function(h) { return h.ecoScore; });
+    var labels = history.slice(0, 10).reverse().map(function(h, i) { return '#' + (i + 1); });
+ 
+    if (dashChart) dashChart.destroy();
+    dashChart = new Chart(document.getElementById('historyChart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Eco-Score',
+          data: scores,
+          borderColor: '#2d6a4f',
+          backgroundColor: 'rgba(45,106,79,0.1)',
+          tension: 0.4, fill: true, pointRadius: 5,
+          pointBackgroundColor: scores.map(function(s) { return gradeColor(gradeFromScore(s)); })
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+ 
+    var grades = ['A', 'B', 'C', 'D', 'F'];
+    var counts = grades.map(function(g) {
+      return history.filter(function(h) { return (h.grade || gradeFromScore(h.ecoScore)) === g; }).length;
+    });
+ 
+    new Chart(document.getElementById('gradeChart'), {
+      type: 'bar',
+      data: {
+        labels: grades,
+        datasets: [{
+          data: counts,
+          backgroundColor: grades.map(function(g) { return gradeColor(g) + 'cc'; }),
+          borderColor: grades.map(function(g) { return gradeColor(g); }),
+          borderWidth: 1, borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+          x: { grid: { display: false }, ticks: { font: { size: 13, weight: '600' } } }
+        }
+      }
+    });
+  }, 100);
+}
+ 
+document.addEventListener('DOMContentLoaded', renderDashboard);
+</script>
+</body>
+</html>

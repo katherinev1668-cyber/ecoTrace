@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTrace — How It Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ 
+<nav>
+  <a href="index.html" class="nav-logo">
+    <span class="leaf-icon">&#127807;</span> EcoTrace
+  </a>
+  <div class="nav-tabs">
+    <a href="index.html" class="nav-tab">Search</a>
+    <a href="dashboard.html" class="nav-tab">My Dashboard</a>
+    <a href="how-it-works.html" class="nav-tab active">How It Works</a>
+  </div>
+  <div class="carbon-counter" id="navCounter">0 kg CO2 saved</div>
+</nav>
+ 
+<div class="about-wrap">
+  <h2>How EcoTrace Works</h2>
+  <p>EcoTrace instantly analyzes any product's environmental and ethical footprint. By combining multiple data sources and research-backed estimates, we generate a comprehensive Eco-Score from 0 to 100.</p>
+ 
+  <h3>Scoring Methodology</h3>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="method-icon">&#127981;</div>
+      <div class="method-name">Carbon Footprint</div>
+      <div class="method-desc">Production, transport, and disposal CO2 emissions across the supply chain</div>
+    </div>
+    <div class="method-card">
+      <div class="method-icon">&#128119;</div>
+      <div class="method-name">Labor Practices</div>
+      <div class="method-desc">Fair wages, working conditions, and supply chain transparency</div>
+    </div>
+    <div class="method-card">
+      <div class="method-icon">&#9851;</div>
+      <div class="method-name">Packaging</div>
+      <div class="method-desc">Recyclability, plastic use, biodegradability, and circular economy alignment</div>
+    </div>
+    <div class="method-card">
+      <div class="method-icon">&#127754;</div>
+      <div class="method-name">Water Usage</div>
+      <div class="method-desc">Manufacturing water consumption relative to category averages</div>
+    </div>
+    <div class="method-card">
+      <div class="method-icon">&#127807;</div>
+      <div class="method-name">Ingredient Sourcing</div>
+      <div class="method-desc">Organic certification, deforestation risk, and biodiversity impact</div>
+    </div>
+    <div class="method-card">
+      <div class="method-icon">&#128300;</div>
+      <div class="method-name">Chemical Safety</div>
+      <div class="method-desc">Harmful chemical content, microplastics, and ecosystem toxicity risk</div>
+    </div>
+  </div>
+ 
+  <h3>Grade Scale</h3>
+  <p>Scores map to letter grades: <strong>A (80-100)</strong> = Eco-leader, <strong>B (60-79)</strong> = Above average, <strong>C (40-59)</strong> = Industry standard, <strong>D (20-39)</strong> = Below average, <strong>F (0-19)</strong> = Significant concerns.</p>
+ 
+  <h3>Data Sources</h3>
+  <p>EcoTrace cross-references OpenFoodFacts for ingredient data, the Carbon Interface API for emissions calculations, Good On You for labor ratings, and public sustainability reports. Our system synthesizes these signals into a single actionable score.</p>
+ 
+  <h3>Carbon Savings Calculator</h3>
+  <p>When you choose an alternative product with a better Eco-Score, EcoTrace estimates the CO2 you've avoided based on the emission delta between products in the same category. These savings accumulate in your personal dashboard.</p>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script src="app.js"></script>
+</body>
+</html>
