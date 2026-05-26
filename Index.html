@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
+ 
 <nav>
   <a href="index.html" class="nav-logo">
     <span class="leaf-icon">&#127807;</span> EcoTrace
@@ -21,7 +21,7 @@
   </div>
   <div class="carbon-counter" id="navCounter">0 kg CO2 saved</div>
 </nav>
-
+ 
 <div class="search-hero">
   <p class="hero-eyebrow">Real-time environmental impact</p>
   <h1 class="hero-title">Know what you buy.<br><em>Before you buy it.</em></h1>
@@ -37,13 +37,13 @@
     <button class="example-tag" onclick="fillSearch('Lay\'s potato chips')">Lay's Chips</button>
   </div>
 </div>
-
+ 
 <div class="results-section">
   <div class="loading-state" id="loadingState">
     <div class="loading-spinner"></div>
     <p class="loading-text" id="loadingText">Analyzing environmental impact...</p>
   </div>
-
+ 
   <div class="result-card" id="resultCard">
     <div class="result-header">
       <div class="score-badge" id="scoreBadge">
@@ -56,155 +56,28 @@
         <div class="result-summary" id="resultSummary"></div>
       </div>
     </div>
-
+ 
     <div class="metrics-grid" id="metricsGrid"></div>
-
+ 
     <div class="breakdown-section">
       <div class="breakdown-title">Impact Breakdown</div>
       <div id="breakdownList"></div>
     </div>
-
+ 
     <div class="alts-section">
       <div class="alts-title">&#127793; Greener Alternatives</div>
       <div class="alts-grid" id="altsGrid"></div>
     </div>
-
+ 
     <button class="save-btn" id="saveBtn" onclick="saveToHistory()">
       &#128229; Save to Dashboard
     </button>
   </div>
 </div>
-
+ 
 <div class="toast" id="toast"></div>
-
+ 
 <script src="app.js"></script>
-<script>
-let currentResult = null;
-
-const loadingMessages = [
-  'Scanning supply chain data...',
-  'Cross-referencing carbon emissions...',
-  'Evaluating labor practices...',
-  'Checking packaging recyclability...',
-  'Generating eco-score...'
-];
-
-function fillSearch(txt) {
-  document.getElementById('searchInput').value = txt;
-  runSearch();
-}
-
-async function runSearch() {
-  const query = document.getElementById('searchInput').value.trim();
-  if (!query) return;
-
-  document.getElementById('resultCard').style.display = 'none';
-  document.getElementById('loadingState').style.display = 'block';
-  document.getElementById('searchBtn').disabled = true;
-
-  let msgIdx = 0;
-  const cycleMsg = setInterval(() => {
-    document.getElementById('loadingText').textContent = loadingMessages[msgIdx++ % loadingMessages.length];
-  }, 600);
-
-  try {
-    const result = await analyzeProduct(query);
-    currentResult = result;
-    clearInterval(cycleMsg);
-    renderResult(result);
-  } catch (err) {
-    clearInterval(cycleMsg);
-    showToast('Analysis failed. Please try again.');
-    console.error(err);
-  } finally {
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('searchBtn').disabled = false;
-  }
-}
-
-function renderResult(r) {
-  const grade = r.grade || gradeFromScore(r.ecoScore);
-  const color = gradeColor(grade);
-  const bg = gradeBg(grade);
-
-  const badge = document.getElementById('scoreBadge');
-  badge.style.background = bg;
-  badge.querySelector('.grade').textContent = grade;
-  badge.querySelector('.grade').style.color = color;
-  badge.querySelector('.score-num').textContent = r.ecoScore + '/100';
-  badge.querySelector('.score-num').style.color = color;
-
-  document.getElementById('resultName').textContent = r.productName;
-  document.getElementById('resultBrand').textContent = r.brand;
-  document.getElementById('resultSummary').textContent = r.summary;
-
-  const metrics = [
-    { label: 'CO2 Emissions', value: r.co2kg + ' kg', fill: Math.min(100, r.co2kg * 4), color: r.co2kg < 2 ? '#40916c' : r.co2kg < 5 ? '#c0932a' : '#c45c3c' },
-    { label: 'Water Usage', value: (r.waterLiters || 0).toLocaleString() + ' L', fill: Math.min(100, (r.waterLiters || 0) / 20), color: '#4a9eca' },
-    { label: 'Packaging', value: r.recyclable || 'Mixed', fill: r.packagingScore, color: r.packagingScore > 70 ? '#40916c' : r.packagingScore > 40 ? '#c0932a' : '#c45c3c' },
-    { label: 'Labor Score', value: r.laborScore + '/100', fill: r.laborScore, color: r.laborScore > 70 ? '#40916c' : r.laborScore > 40 ? '#c0932a' : '#c45c3c' },
-    { label: 'Carbon Score', value: r.carbonScore + '/100', fill: r.carbonScore, color: '#40916c' },
-    { label: 'Ingredient Safety', value: r.ingredientScore + '/100', fill: r.ingredientScore, color: r.ingredientScore > 70 ? '#40916c' : '#c0932a' }
-  ];
-
-  document.getElementById('metricsGrid').innerHTML = metrics.map(m =>
-    '<div class="metric-item">' +
-      '<div class="metric-label">' + m.label + '</div>' +
-      '<div class="metric-value">' + m.value + '</div>' +
-      '<div class="metric-bar"><div class="metric-fill" style="width:' + m.fill + '%;background:' + m.color + '"></div></div>' +
-    '</div>'
-  ).join('');
-
-  const tagClass = { good: 'tag-good', warn: 'tag-warn', bad: 'tag-bad' };
-  const tagLabel = { good: 'Good', warn: 'Mixed', bad: 'Concern' };
-  document.getElementById('breakdownList').innerHTML = r.breakdown.map(b =>
-    '<div class="breakdown-item">' +
-      '<div class="breakdown-dot" style="background:' + (b.rating === 'good' ? '#40916c' : b.rating === 'warn' ? '#c0932a' : '#c45c3c') + '"></div>' +
-      '<div class="breakdown-text"><strong>' + b.aspect + '</strong> — ' + b.detail + '</div>' +
-      '<span class="breakdown-tag ' + tagClass[b.rating] + '">' + tagLabel[b.rating] + '</span>' +
-    '</div>'
-  ).join('');
-
-  document.getElementById('altsGrid').innerHTML = r.alternatives.map(a =>
-    '<div class="alt-card" onclick="fillSearch(\'' + a.name.replace(/'/g, "\\'") + '\')">' +
-      '<div class="alt-grade" style="color:' + gradeColor(a.grade) + '">' + a.grade + '</div>' +
-      '<div class="alt-name">' + a.name + '</div>' +
-      '<div class="alt-reason">' + a.reason + '</div>' +
-    '</div>'
-  ).join('');
-
-  const saveBtn = document.getElementById('saveBtn');
-  saveBtn.innerHTML = '&#128229; Save to Dashboard';
-  saveBtn.classList.remove('saved');
-  saveBtn.disabled = false;
-
-  document.getElementById('resultCard').style.display = 'block';
-  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function saveToHistory() {
-  if (!currentResult) return;
-  let history = getHistory();
-  const item = {
-    ...currentResult,
-    savedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    ts: Date.now()
-  };
-  history.unshift(item);
-  if (history.length > 20) history = history.slice(0, 20);
-  setHistory(history);
-
-  const btn = document.getElementById('saveBtn');
-  btn.textContent = 'Saved!';
-  btn.classList.add('saved');
-
-  updateNavCounter();
-  showToast('Added to your dashboard!');
-}
-
-document.getElementById('searchInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') runSearch();
-});
-</script>
 </body>
 </html>
+ 
