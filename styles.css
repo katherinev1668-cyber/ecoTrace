@@ -1,20 +1,21 @@
 /* ── EcoTrace Styles ── */
 
 :root {
-  --forest: #1a3d2b;
-  --leaf: #2d6a4f;
-  --moss: #40916c;
-  --sage: #74c69d;
-  --mist: #b7e4c7;
-  --cream: #f8f6f0;
-  --paper: #f0ede4;
-  --bark: #8b6914;
-  --amber: #d4a017;
-  --rust: #c45c3c;
-  --slate: #3d4a5c;
-  --cloud: #e8e4dc;
-  --ink: #1c2128;
-  --score-a: #2d6a4f;
+  --forest: #455e3b;      /* soft olive */
+  --leaf: #4b5a25;        /* muted olive */
+  --moss: #455e3b;        /* fresh olive */
+  --sage: #6e8860;        /* pastel sage */
+  --mist: #f7f2e8;        /* creamy ivory */
+  --cream: #fbf5e7;       /* warm cream */
+  --paper: #faf5eb;       /* parchment */
+  --bark: #ffffff;        /* latte brown */
+  --amber: #d8b36a;       /* honey gold */
+  --rust: #c97b5b;        /* terracotta */
+  --slate: #5e6650;       /* olive gray */
+  --cloud: #e7dfd2;        /* soft border */
+  --ink: #2b2f25;  
+
+  --score-a: #436521;
   --score-b: #74c69d;
   --score-c: #d4a017;
   --score-d: #e07b39;
@@ -52,7 +53,7 @@ nav {
   padding: 0 1.2rem; height: 60px; border: none; cursor: pointer;
   font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem;
   font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
-  background: transparent; color: rgba(183,228,199,0.6);
+  background: transparent; color: rgba(255, 255, 255, 0.6);
   border-bottom: 3px solid transparent; transition: all 0.2s;
   text-decoration: none;
   display: flex; align-items: center;
@@ -62,7 +63,7 @@ nav {
 .carbon-counter {
   font-family: 'DM Mono', monospace; font-size: 0.78rem;
   color: var(--sage); background: rgba(45,106,79,0.4);
-  padding: 6px 12px; border-radius: 20px; border: 1px solid var(--moss);
+  padding: 6px 12px; border-radius: 20px; border: 1px solid #808e69;
 }
 
 /* ── SEARCH HERO ── */
@@ -74,8 +75,8 @@ nav {
 .search-hero::before {
   content: '';
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 30% 0%, rgba(116,198,157,0.12) 0%, transparent 60%),
-              radial-gradient(ellipse at 80% 100%, rgba(64,145,108,0.1) 0%, transparent 50%);
+  background: radial-gradient(ellipse at 30% 0%, rgba(0, 0, 0, 0.12) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 100%, rgba(0, 4, 0, 0.1) 0%, transparent 50%);
   pointer-events: none;
 }
 .hero-eyebrow {
@@ -89,7 +90,7 @@ nav {
 }
 .hero-title em { color: var(--sage); font-style: italic; }
 .hero-sub {
-  color: rgba(183,228,199,0.65); font-size: 0.95rem; margin-bottom: 2.5rem;
+  color: rgba(255, 255, 255, 0.65); font-size: 0.95rem; margin-bottom: 2.5rem;
 }
 .search-bar-wrap {
   max-width: 580px; margin: 0 auto;
@@ -110,7 +111,7 @@ nav {
   font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 700;
   cursor: pointer; transition: background 0.2s; white-space: nowrap;
 }
-.search-btn:hover { background: var(--mist); }
+.search-btn:hover { background-color: #bac3a8; }
 .search-btn:disabled { opacity: 0.6; cursor: wait; }
 
 .example-tags {
